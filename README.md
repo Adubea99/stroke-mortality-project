@@ -2,9 +2,12 @@
 
 ## Research question
 
-How did age-standardized stroke mortality change across sub-Saharan African countries between 2000 and 2021, and was country-level variation in stroke mortality in 2019 associated with hypertension prevalence?
+How did age-standardized stroke mortality change across sub-Saharan African countries between 2000 and 2021? In 2019, was there a relationship between hypertension prevalence and stroke mortality across these countries?
 
-This project investigates two related but distinct questions: (1) the direction and heterogeneity of national stroke-mortality trends, and (2) the cross-sectional association between stroke mortality and hypertension prevalence in the common observation year 2019. Country-level associations are ecological and must not be interpreted as individual-level or causal effects.
+I look at two things in this project:
+1. Whether stroke mortality increased or decreased in each country between 2000 and 2021, and how much the changes differed across countries.
+2. Whether countries with higher hypertension prevalence also tended to have higher stroke mortality in 2019. This is the year for which both datasets have observations.
+I compare countries, not individuals. Even if I find a relationship between the two indicators, I cannot use it to draw conclusions about individual risk or say that hypertension caused the differences in stroke mortality.
 
 ## Data sources
 
@@ -17,18 +20,26 @@ This project investigates two related but distinct questions: (1) the direction 
    - Metadata: <https://ourworldindata.org/grapher/hypertension-adults-30-79.metadata.json?v=1&csvType=full&useColumnShortNames=false>
    - WHO GHO: <https://www.who.int/data/gho>
 
-The notebook downloads the published OWID CSV exports and their metadata directly. These are WHO-sourced, OWID-processed country-year datasets, not the unprocessed underlying WHO estimation workbooks. The downloaded files are preserved unchanged as the raw inputs to this project, and the analysis transformations are performed in Python. This distinction is disclosed because the assignment prefers original publisher files. If the professor interprets that requirement as requiring the unprocessed WHO workbook rather than a transparent WHO-derived public distribution, the data-acquisition layer must be replaced with the direct WHO files before final submission. The code records SHA-256 checksums and the download timestamp in `data/raw/download_manifest.json`. For exact historical reproduction, retain the downloaded files and manifest used for the submitted analysis.
+The notebook downloads the CSV files and their metadata directly from Our World in Data (OWID). The original estimates come from WHO, but OWID processes and organizes them by country and year. The downloaded files are not the original WHO workbooks.
+
+I keep the downloaded files unchanged and use Python to prepare the data for analysis. The code also records the download date and time and a SHA-256 checksum for each file. The checksums help me check whether the files have changed. I save this information in data/raw/download_manifest.json.
 
 ## Scope and methods
 
-- Sub-Saharan Africa is defined using the UN M49 sub-Saharan Africa country grouping, represented by an explicit ISO3 country-code list in `src/data_processing.py`.
-- The time-series analysis uses age-standardized stroke mortality from 2000 to 2021. It reports country coverage, endpoint changes and a paired Wilcoxon signed-rank test comparing 2000 and 2021 among countries with both observations.
-- The secondary analysis joins the two indicators by ISO3 country code in 2019 and uses Spearman's rank correlation to assess a monotonic country-level association.
-- Missing observations are not imputed. The number of countries available for each analysis is reported.
+- I use the UN M49 grouping to define which countries are in sub-Saharan Africa. The list of three-letter ISO country codes is in`src/data_processing.py`.
+- For the trend analysis, I look at age-standardized stroke mortality from 2000 to 2021. I report how many countries have data and calculate the change between 2000 and 2021 for each country with data for both years. I use the paired Wilcoxon signed-rank test to check for a general change across these countries.
+- For the 2019 analysis, I combine the two datasets using the three-letter ISO country codes. I use Spearman's rank correlation to see whether countries with higher hypertension prevalence also tend to have higher or lower stroke mortality.
+- I leave missing values as they are and report how many countries I can include in each analysis.
 
 ## Limitations
 
-WHO estimates are modelled from multiple sources and data quality varies across countries. Country-level estimates can conceal within-country inequalities. Age-standardized stroke mortality and age-standardized hypertension prevalence do not describe the same population denominator in every detail. The 2019 correlation is ecological, cross-sectional and potentially confounded; it cannot establish causation. The mortality series ends in 2021 and hypertension prevalence in 2019, so the merged analysis is restricted to 2019.
+WHO uses statistical models and data from several sources to estimate stroke mortality and hypertension prevalence. The quality of the data varies across countries. Country-level estimates can also hide differences between groups of people within the same country.
+
+Both indicators are age-standardized, but they do not cover exactly the same population. The hypertension indicator covers adults aged 30–79, while the stroke mortality indicator covers a different age range.
+
+The 2019 analysis compares countries at one point in time. Other factors may influence the relationship between hypertension prevalence and stroke mortality. I cannot use this correlation to say that hypertension caused the differences in stroke mortality between countries.
+
+The stroke mortality data ends in 2021, while the hypertension data ends in 2019. I use 2019 for the correlation analysis because it is the latest year with data available in both datasets.
 
 ## Repository structure
 
@@ -48,47 +59,15 @@ WHO estimates are modelled from multiple sources and data quality varies across 
 └── uv.lock
 ```
 
-## Reproduction with uv
-
-Install Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
-
-```bash
-git clone <PUBLIC_REPOSITORY_URL>
-cd stroke-mortality-project
-uv lock
-uv sync
-uv run jupyter lab
-```
-
-Open `notebooks/main_investigation.ipynb` and run all cells from top to bottom. The first data-loading cell downloads the two public CSV datasets and metadata into `data/raw/`. No API key, account or paid service is required. An internet connection is required for the initial download.
-
-Alternatively, run the notebook non-interactively:
-
-```bash
-uv run jupyter nbconvert --to notebook --execute notebooks/main_investigation.ipynb --output executed_investigation.ipynb
-```
-
-## Version control
-
-```bash
-git init
-git add .
-git commit -m "Initial reproducible stroke mortality investigation"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/stroke-mortality-project.git
-git push -u origin main
-```
-
-Replace the repository URL with the actual public repository created by the student. Do not claim publication until the push has succeeded.
-
 ## Citation
 
 - World Health Organization. (2024). *Global Health Estimates 2021: Deaths by Cause, Age, Sex, by Country and by Region, 2000–2021*. Geneva: WHO.
 - World Health Organization. (2026). *Global Health Observatory data repository*.
-- Our World in Data. *Death rate from stroke* and *Prevalence rate of hypertension in adults aged 30–79*. Cite the original WHO sources as well as the OWID distribution pages.
+- Our World in Data. *Death rate from stroke* and *Prevalence rate of hypertension in adults aged 30–79*. 
 
 ## Project overview
+In this project, I investigate the relationship between hypertension and stroke mortality in sub-Saharan Africa using publicly available health data.
 
-This project investigates the relationship between hypertension and stroke mortality in sub-Saharan Africa using publicly available health data.
-The analysis is presented in a Jupyter notebook, covering data preparation, exploratory data analysis, statistical analysis and interpretation of the results.
-The project uses `uv` to manage Python dependencies and support reproducibility. The `uv.lock` file records the resolved dependency versions used in the project.
+I use a Jupyter notebook to prepare the data, explore trends, perform statistical analysis and explain the results.
+
+I use uv to manage the Python packages needed for this project. The uv.lock file records the exact versions of these packages so that someone else can reproduce my analysis using the same environment.

@@ -1,4 +1,4 @@
-[project]
+[Stroke Analysis Project]
 name = "stroke-mortality-trends-ssa"
 version = "0.1.0"
 description = "A reproducible analysis of stroke mortality trends and hypertension prevalence in sub-Saharan Africa."
