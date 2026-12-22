@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+*.log
+# Raw data are reproducibly downloaded by the notebook. Keep them out of Git by default.
+data/raw/*.csv
+data/raw/*.json
+# Derived outputs can be regenerated.
+data/processed/*.csv
